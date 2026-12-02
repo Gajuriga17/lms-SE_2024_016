@@ -32,6 +32,9 @@ public class Library {
     public void addMember(Member member) {
         members.add(member);
     }
+    public List<LibraryItem> getItems() {
+        return new ArrayList<>(items);
+    }
 
     public void printAllLateFees(int daysLate) {
         System.out.println("--- Late fees if " + daysLate + " day(s) late ---");
