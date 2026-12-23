@@ -5,6 +5,11 @@ public class DVD extends LibraryItem {
 
     public DVD(String id, String title, int durationMinutes) {
         super(id, title);
+        this.durationMinutes = durationMinutes;
+    }
+
+    public int getDurationMinutes() {
+        return durationMinutes;
         setDurationMinutes(durationMinutes);
     }
 
@@ -18,4 +23,5 @@ public class DVD extends LibraryItem {
     public double calculateLateFee(int daysLate) {
         return daysLate * 25.0;
     }
+}
 }

@@ -7,3 +7,4 @@ public class Student extends Member {
         super(memberId, name, LIMIT);
     }
 }
+}

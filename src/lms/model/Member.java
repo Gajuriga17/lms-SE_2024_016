@@ -1,5 +1,13 @@
 package lms.model;
 
+public class Member implements Comparable<Member> {
+    private String memberId;
+    private String name;
+    private int maxBorrowLimit;
+    private int borrowedCount;
+
+    public Member(String memberId, String name, int maxBorrowLimit) {
+        this.memberId = memberId;
 public class Member {
     private String memberId;
     private String name;
@@ -30,15 +38,33 @@ public class Member {
 
     public void setName(String name) {
         if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be empty");
             throw new IllegalArgumentException("Name cannot be blank");
         }
         this.name = name;
+    }
+
+    public int getMaxBorrowLimit() {
+        return maxBorrowLimit;
     }
 
     public int getBorrowedCount() {
         return borrowedCount;
     }
 
+    public void incrementBorrowedCount() {
+        borrowedCount++;
+    }
+
+    public void decrementBorrowedCount() {
+        if (borrowedCount > 0) {
+            borrowedCount--;
+        }
+    }
+
+    @Override
+    public int compareTo(Member other) {
+        return Integer.compare(other.borrowedCount, this.borrowedCount);
     public int getMaxBorrowLimit() {
         return maxBorrowLimit;
     }
@@ -56,6 +82,7 @@ public class Member {
 
     @Override
     public String toString() {
+        return getClass().getSimpleName() + "{memberId='" + memberId + "', name='" + name + "', borrowed=" + borrowedCount + "}";
         return getClass().getSimpleName() + "{id='" + memberId + "', name='" + name + "', borrowedCount=" + borrowedCount + ", limit=" + maxBorrowLimit + "}";
     }
 }
