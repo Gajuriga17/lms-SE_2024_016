@@ -1,36 +1,51 @@
 package lms.service;
 
-import lms.model.Book;
-import lms.model.DVD;
-import lms.model.LibraryItem;
-import lms.model.Loanable;
-import lms.model.Member;
-import lms.model.Reservable;
+import lms.exception.ItemNotAvailableException;
+import lms.exception.MemberNotFoundException;
+import lms.model.*;
 import java.util.ArrayList;
 import java.util.Collections;
+import lms.model.Member;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Library {
     private List<LibraryItem> items = new ArrayList<>();
     private List<Member> members = new ArrayList<>();
 
-    public void addItem(Book book) {
-        items.add(book);
-        System.out.println("Added via addItem(Book): " + book.getTitle());
+    public void addItem(LibraryItem item) { items.add(item); }
+    public void addMember(Member member) { members.add(member); }
+
+    public Member findMember(String memberId) {
+        for (Member m : members) {
+            if (m.getMemberId().equals(memberId)) return m;
+        }
+        throw new MemberNotFoundException(memberId);
     }
 
-    public void addItem(DVD dvd) {
-        items.add(dvd);
-        System.out.println("Added via addItem(DVD): " + dvd.getTitle());
+    public LibraryItem findItem(String itemId) throws ItemNotAvailableException {
+        for (LibraryItem i : items) {
+            if (i.getItemId().equals(itemId)) return i;
+        }
+        throw new ItemNotAvailableException("No item with id '" + itemId + "'");
     }
 
-    public void addItem(LibraryItem item) {
-        items.add(item);
-        System.out.println("Added via addItem(LibraryItem): " + item.getTitle());
+    public void borrowItem(String itemId, String memberId) throws ItemNotAvailableException {
+        Member member = findMember(memberId);
+        LibraryItem item = findItem(itemId);
+        item.loan(member);
+    public void listItems() {
+        System.out.println("--- Items ---");
+        for (LibraryItem item : items) {
+            System.out.println(item);
+        }
     }
 
-    public void addMember(Member member) {
-        members.add(member);
+    public void listMembers() {
+        System.out.println("--- Members ---");
+        for (Member m : members) {
+            System.out.println(m);
+        }
     }
     public List<LibraryItem> getItems() {
         return new ArrayList<>(items);
@@ -43,15 +58,16 @@ public class Library {
         }
     }
 
-    public void streamIfPossible(LibraryItem item) {
-        if (item instanceof DVD dvd) {
-            System.out.println("Streaming \"" + dvd.getTitle() + "\" (" + dvd.getDurationMinutes() + " min)...");
-        } else {
-            System.out.println(item.getTitle() + " cannot be streamed - it isn't a DVD.");
+    public void returnItem(String itemId) throws ItemNotAvailableException {
+        LibraryItem item = findItem(itemId);
+        try {
+            item.returnItem();
+        } catch (ItemNotAvailableException e) {
+            throw new ItemNotAvailableException("Cannot return: " + e.getMessage());
         }
     }
 
-    public void lend(Loanable thing, Member member) {
+    public void lend(Loanable thing, Member member) throws ItemNotAvailableException {
         thing.loan(member);
     }
 
