@@ -1,10 +1,10 @@
 package lms.ui;
 
-import lms.Book;
-import lms.DVD;
-import lms.Library;
-import lms.LibraryItem;
-import lms.Magazine;
+import lms.model.Book;
+import lms.model.DVD;
+import lms.model.LibraryItem;
+import lms.model.Magazine;
+import lms.service.Library;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -25,19 +25,17 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(8, 8));
 
-        // --- NORTH: Heading ---
         JLabel heading = new JLabel("Library Management System", SwingConstants.CENTER);
         heading.setFont(new Font("SansSerif", Font.BOLD, 20));
         add(heading, BorderLayout.NORTH);
 
-        // --- CENTER: Table ---
         String[] columns = {"ID", "Title", "Type", "Detail", "Status"};
         tableModel = new DefaultTableModel(columns, 0);
         JTable table = new JTable(tableModel);
+        table.setDefaultEditor(Object.class, null);
         JScrollPane scrollPane = new JScrollPane(table);
         add(scrollPane, BorderLayout.CENTER);
 
-        // --- WEST: Form ---
         JPanel form = new JPanel(new GridLayout(0, 2, 6, 8));
         form.setBorder(BorderFactory.createTitledBorder("Add Item"));
 
@@ -46,27 +44,21 @@ public class MainFrame extends JFrame {
         form.add(typeBox);
 
         form.add(new JLabel("ID:"));
-        JTextField idField = new JTextField(10);
-        form.add(idField);
+        form.add(new JTextField(10));
 
         form.add(new JLabel("Title:"));
-        JTextField titleField = new JTextField(10);
-        form.add(titleField);
+        form.add(new JTextField(10));
 
         form.add(new JLabel("Detail:"));
-        JTextField detailField = new JTextField(10);
-        form.add(detailField);
+        form.add(new JTextField(10));
 
-        JButton addButton = new JButton("Add Item");
         form.add(new JLabel(""));
-        form.add(addButton);
+        form.add(new JButton("Add Item"));
 
-        // Wrapper - form ah stretch aagama mela vekka
         JPanel westWrapper = new JPanel(new BorderLayout());
         westWrapper.add(form, BorderLayout.NORTH);
         add(westWrapper, BorderLayout.WEST);
 
-        // --- SOUTH: Status + Buttons ---
         JPanel southPanel = new JPanel(new BorderLayout());
         statusLabel = new JLabel(" Ready");
         southPanel.add(statusLabel, BorderLayout.WEST);
@@ -80,7 +72,7 @@ public class MainFrame extends JFrame {
         refreshTable();
     }
 
-    private void refreshTable() {
+    public void refreshTable() {
         tableModel.setRowCount(0);
         for (LibraryItem item : library.getItems()) {
             String type;
@@ -99,7 +91,7 @@ public class MainFrame extends JFrame {
                 detail = "";
             }
             String status = item.isBorrowed() ? "On Loan" : "Available";
-            tableModel.addRow(new Object[]{item.getId(), item.getTitle(), type, detail, status});
+            tableModel.addRow(new Object[]{item.getItemId(), item.getTitle(), type, detail, status});
         }
     }
 }
