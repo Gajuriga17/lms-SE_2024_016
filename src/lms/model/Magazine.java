@@ -3,13 +3,9 @@ package lms.model;
 public class Magazine extends LibraryItem {
     private int issueNumber;
 
-    public Magazine(String id, String title, int issueNumber) {
-        super(id, title);
+    public Magazine(String itemId, String title, String author, int issueNumber) {
+        super(itemId, title, author);
         this.issueNumber = issueNumber;
-    }
-
-    public int getIssueNumber() {
-        return issueNumber;
     }
 
     @Override

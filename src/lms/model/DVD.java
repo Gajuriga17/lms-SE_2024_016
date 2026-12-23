@@ -1,6 +1,8 @@
 package lms.model;
 
 public class DVD extends LibraryItem {
+    public DVD(String itemId, String title, String author) {
+        super(itemId, title, author);
     private int durationMinutes;
 
     public DVD(String id, String title, int durationMinutes) {

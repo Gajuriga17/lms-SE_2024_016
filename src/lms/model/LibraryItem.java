@@ -1,5 +1,6 @@
 package lms.model;
 
+import lms.exception.ItemNotAvailableException;
 public abstract class LibraryItem implements Loanable {
 public class LibraryItem {
     private String id;
@@ -16,55 +17,57 @@ public class LibraryItem {
         return id;
     }
 
-    public void setId(String id) {
-        if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("Id cannot be empty");
-        }
-        this.id = id;
-    }
+public abstract class LibraryItem implements Loanable {
+    protected String itemId;
+    protected String title;
+    protected String author;
+    protected boolean isBorrowed;
+    private Member borrower;
 
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
+    public LibraryItem(String itemId, String title, String author) {
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Title cannot be empty");
+            throw new IllegalArgumentException("Title cannot be blank");
         }
+        this.itemId = itemId;
         this.title = title;
+        this.author = author;
+        this.isBorrowed = false;
     }
 
-    public boolean isBorrowed() {
-        return isBorrowed;
+    public String getItemId() { return itemId; }
+    public String getTitle() { return title; }
+    public String getAuthor() { return author; }
+    public boolean isBorrowed() { return isBorrowed; }
+
+    @Override
+    public void loan(Member member) throws ItemNotAvailableException {
+        if (isBorrowed) {
+            throw new ItemNotAvailableException(title + " is already on loan.");
+        }
+        if (member.getBorrowedCount() >= member.getMaxBorrowLimit()) {
+            throw new ItemNotAvailableException(member.getName() + " has reached the limit of " + member.getMaxBorrowLimit() + " items.");
+        }
+        isBorrowed = true;
+        borrower = member;
+        member.incrementBorrowedCount();
+        System.out.println(title + " loaned to " + member.getName());
     }
 
-    public void setBorrowed(boolean borrowed) {
-        this.isBorrowed = borrowed;
+    @Override
+    public void returnItem() throws ItemNotAvailableException {
+        if (!isBorrowed) {
+            throw new ItemNotAvailableException(title + " is not on loan.");
+        }
+        isBorrowed = false;
+        if (borrower != null) {
+            borrower.decrementBorrowedCount();
+            borrower = null;
+        }
+        System.out.println(title + " returned.");
     }
 
     public abstract double calculateLateFee(int daysLate);
-
-    @Override
-    public void loan(Member member) {
-        if (isBorrowed()) {
-            System.out.println(getTitle() + " is already on loan.");
-            return;
-        }
-        if (member.getBorrowedCount() >= member.getMaxBorrowLimit()) {
-            System.out.println(member.getName() + " has reached borrow limit.");
-            return;
-        }
-        setBorrowed(true);
-        member.incrementBorrowedCount();
-        System.out.println(getTitle() + " loaned to " + member.getName());
-    }
-
-    @Override
-    public void returnItem() {
-        setBorrowed(false);
-        System.out.println(getTitle() + " returned.");
-    }
-
+}
     public String getId() { return id; }
     public void setId(String id) {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("Id cannot be blank");

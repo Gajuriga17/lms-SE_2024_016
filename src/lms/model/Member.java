@@ -1,13 +1,14 @@
 package lms.model;
 
-public class Member implements Comparable<Member> {
-    private String memberId;
-    private String name;
-    private int maxBorrowLimit;
-    private int borrowedCount;
+public abstract class Member implements Comparable<Member> {
+    protected String memberId;
+    protected String name;
+    protected int borrowedCount;
+    protected int maxBorrowLimit;
 
     public Member(String memberId, String name, int maxBorrowLimit) {
         this.memberId = memberId;
+        this.name = name;
 public class Member {
     private String memberId;
     private String name;
@@ -21,6 +22,10 @@ public class Member {
         this.borrowedCount = 0;
     }
 
+    public String getMemberId() { return memberId; }
+    public String getName() { return name; }
+    public int getBorrowedCount() { return borrowedCount; }
+    public int getMaxBorrowLimit() { return maxBorrowLimit; }
     public String getMemberId() {
         return memberId;
     }
@@ -57,9 +62,7 @@ public class Member {
     }
 
     public void decrementBorrowedCount() {
-        if (borrowedCount > 0) {
-            borrowedCount--;
-        }
+        if (borrowedCount > 0) borrowedCount--;
     }
 
     @Override
