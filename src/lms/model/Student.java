@@ -5,3 +5,5 @@ public class Student extends Member {
         super(memberId, name, 3); // Student ku limit 3 dhan
     }
 }
+}
+}

@@ -5,6 +5,8 @@ import lms.exception.MemberNotFoundException;
 import lms.model.*;
 import java.util.ArrayList;
 import java.util.Collections;
+import lms.model.Member;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Library {
@@ -32,6 +34,25 @@ public class Library {
         Member member = findMember(memberId);
         LibraryItem item = findItem(itemId);
         item.loan(member);
+    public void listItems() {
+        System.out.println("--- Items ---");
+        for (LibraryItem item : items) {
+            System.out.println(item);
+        }
+    }
+
+    public void listMembers() {
+        System.out.println("--- Members ---");
+        for (Member m : members) {
+            System.out.println(m);
+        }
+    }
+
+    public void printAllLateFees(int daysLate) {
+        System.out.println("--- Late fees if " + daysLate + " day(s) late ---");
+        for (LibraryItem item : items) {
+            System.out.println(item.getTitle() + ": " + item.calculateLateFee(daysLate));
+        }
     }
 
     public void returnItem(String itemId) throws ItemNotAvailableException {
