@@ -8,6 +8,8 @@ import lms.model.Member;
 import lms.model.Reservable;
 import java.util.ArrayList;
 import java.util.Collections;
+import lms.model.Member;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Library {
@@ -31,6 +33,20 @@ public class Library {
 
     public void addMember(Member member) {
         members.add(member);
+    }
+
+    public void listItems() {
+        System.out.println("--- Items ---");
+        for (LibraryItem item : items) {
+            System.out.println(item);
+        }
+    }
+
+    public void listMembers() {
+        System.out.println("--- Members ---");
+        for (Member m : members) {
+            System.out.println(m);
+        }
     }
 
     public void printAllLateFees(int daysLate) {
