@@ -18,7 +18,7 @@ public class LibraryController {
         this.library = library;
     }
 
-    public void addItem(String type, String id, String title, String detail) {
+    public synchronized void addItem(String type, String id, String title, String detail) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("ID cannot be blank");
         }
@@ -43,12 +43,12 @@ public class LibraryController {
         }
     }
 
-    public void borrow(String itemId, String memberId)
+    public synchronized void borrow(String itemId, String memberId)
             throws ItemNotAvailableException, MemberNotFoundException {
         library.borrowItem(itemId, memberId);
     }
 
-    public void giveBack(String itemId)
+    public synchronized void giveBack(String itemId)
             throws ItemNotAvailableException, MemberNotFoundException {
         library.returnItem(itemId);
     }
