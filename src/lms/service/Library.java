@@ -5,8 +5,6 @@ import lms.exception.MemberNotFoundException;
 import lms.model.*;
 import java.util.ArrayList;
 import java.util.Collections;
-import lms.model.Member;
-import java.util.ArrayList;
 import java.util.List;
 
 public class Library {
@@ -34,6 +32,8 @@ public class Library {
         Member member = findMember(memberId);
         LibraryItem item = findItem(itemId);
         item.loan(member);
+    }
+
     public void listItems() {
         System.out.println("--- Items ---");
         for (LibraryItem item : items) {
@@ -46,6 +46,10 @@ public class Library {
         for (Member m : members) {
             System.out.println(m);
         }
+    }
+
+    public List<LibraryItem> getItems() {
+        return new ArrayList<>(items);
     }
 
     public void printAllLateFees(int daysLate) {
@@ -81,6 +85,13 @@ public class Library {
         Collections.sort(copy);
         for (Member m : copy) {
             System.out.println(m.getName() + " (" + m.getBorrowedCount() + " borrowed)");
+        }
+    }
+    public void streamIfPossible(LibraryItem item) {
+        if (item instanceof DVD) {
+            System.out.println(item.getTitle() + " can be streamed.");
+        } else {
+            System.out.println(item.getTitle() + " cannot be streamed.");
         }
     }
 }

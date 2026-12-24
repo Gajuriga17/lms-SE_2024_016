@@ -24,7 +24,7 @@ public class Main {
 
         // Items
         Book book1 = new Book("B001", "Clean Code", "Robert Martin");
-        DVD dvd = new DVD("D001", "Introduction to Algorithms", "Cormen");
+        DVD dvd = new DVD("D001", "Introduction to Algorithms", 120);
         Magazine mag = new Magazine("M001", "Software Weekly", "Editor", 12);
         Book book2 = new Book("B002", "Head First Java", "Kathy Sierra");
         Book book3 = new Book("B003", "Effective Java", "Joshua Bloch");
