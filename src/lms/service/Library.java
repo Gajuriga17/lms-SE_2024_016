@@ -12,9 +12,11 @@ import java.util.stream.Collectors;
 public class Library {
     private Repository<LibraryItem> items = new Repository<>();
     private Repository<Member> members = new Repository<>();
+    private Database db;
+    public void setDatabase(Database db) { this.db = db; }
 
-    public void addItem(LibraryItem item) { items.add(item); }
-    public void addMember(Member member) { members.add(member); }
+    public void addItem(LibraryItem item) { items.add(item); try { if (db != null) db.insertItem(item); } catch (Exception e) { System.out.println(e.getMessage()); } }
+    public void addMember(Member member) { members.add(member); try { if (db != null) db.insertMember(member); } catch (Exception e) { System.out.println(e.getMessage()); } }
 
     public Member findMember(String memberId) {
         return members.find(m -> m.getMemberId().equals(memberId))
@@ -30,6 +32,12 @@ public class Library {
         Member member = findMember(memberId);
         LibraryItem item = findItem(itemId);
         item.loan(member);
+        save(item);
+    }
+
+    private void save(LibraryItem item) {
+        try { if (db != null) db.updateItem(item); }
+        catch (Exception e) { System.out.println("DB error: " + e.getMessage()); }
     }
 
     public void listItems() {
@@ -61,6 +69,7 @@ public class Library {
         LibraryItem item = findItem(itemId);
         try {
             item.returnItem();
+            save(item);
         } catch (ItemNotAvailableException e) {
             throw new ItemNotAvailableException("Cannot return: " + e.getMessage());
         }
@@ -132,3 +141,4 @@ public class Library {
                 .collect(Collectors.toList());
     }
 }
+
