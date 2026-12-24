@@ -94,4 +94,14 @@ public class Library {
             System.out.println(item.getTitle() + " cannot be streamed.");
         }
     }
+    public boolean hasItem(String id) {
+        for (LibraryItem i : items) {
+            if (i.getItemId().equals(id)) return true;
+        }
+        return false;
+    }
+
+    public List<Member> getMembers() {
+        return new ArrayList<>(members);
+    }
 }
