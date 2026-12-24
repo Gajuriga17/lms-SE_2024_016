@@ -1,4 +1,3 @@
-
 package lms.service;
 
 import lms.exception.ItemNotAvailableException;
@@ -10,6 +9,7 @@ import lms.model.Magazine;
 import lms.model.Member;
 
 import java.util.List;
+import java.util.Map;
 
 public class LibraryController {
     private final Library library;
@@ -59,5 +59,21 @@ public class LibraryController {
 
     public List<Member> getMembers() {
         return library.getMembers();
+    }
+
+    public List<LibraryItem> search(String keyword) {
+        return library.search(keyword);
+    }
+
+    public Map<String, Integer> loansPerMember() {
+        return library.loansPerMember();
+    }
+
+    public List<LibraryItem> availableItems() {
+        return library.availableItems();
+    }
+
+    public List<LibraryItem> borrowedItems() {
+        return library.borrowedItems();
     }
 }

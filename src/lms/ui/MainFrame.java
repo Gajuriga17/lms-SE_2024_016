@@ -8,6 +8,8 @@ import lms.service.LibraryController;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.List;
+import java.util.Map;
 
 public class MainFrame extends JFrame {
 
@@ -19,6 +21,7 @@ public class MainFrame extends JFrame {
     private final JTextField idField;
     private final JTextField titleField;
     private final JTextField detailField;
+    private final JTextField searchField;
     private final JComboBox<String> memberBox;
 
     public MainFrame(LibraryController controller) {
@@ -26,13 +29,32 @@ public class MainFrame extends JFrame {
         this.controller = controller;
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(820, 460);
+        setSize(980, 500);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(8, 8));
 
+        JPanel northPanel = new JPanel(new BorderLayout());
         JLabel heading = new JLabel("Library Management System", SwingConstants.CENTER);
         heading.setFont(new Font("SansSerif", Font.BOLD, 20));
-        add(heading, BorderLayout.NORTH);
+        northPanel.add(heading, BorderLayout.NORTH);
+
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        searchPanel.setBorder(BorderFactory.createTitledBorder("Search"));
+        searchField = new JTextField(20);
+        JButton searchButton = new JButton("Search");
+        JButton showAllButton = new JButton("Show All");
+        JButton availableButton = new JButton("Available Only");
+        JButton borrowedButton = new JButton("Borrowed Only");
+        JButton loanReportButton = new JButton("Loan Report");
+        searchPanel.add(new JLabel("Title:"));
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+        searchPanel.add(showAllButton);
+        searchPanel.add(availableButton);
+        searchPanel.add(borrowedButton);
+        searchPanel.add(loanReportButton);
+        northPanel.add(searchPanel, BorderLayout.SOUTH);
+        add(northPanel, BorderLayout.NORTH);
 
         String[] columns = {"ID", "Title", "Type", "Detail", "Status"};
         tableModel = new DefaultTableModel(columns, 0);
@@ -88,8 +110,40 @@ public class MainFrame extends JFrame {
         addButton.addActionListener(e -> onAdd());
         borrowButton.addActionListener(e -> onBorrow());
         returnButton.addActionListener(e -> onReturn());
+        searchButton.addActionListener(e -> onSearch());
+        searchField.addActionListener(e -> onSearch());
+        showAllButton.addActionListener(e -> {
+            searchField.setText("");
+            refreshTable();
+            statusLabel.setText(" Showing all items");
+        });
+        availableButton.addActionListener(e -> {
+            showItems(controller.availableItems());
+            statusLabel.setText(" Showing available items only");
+        });
+        borrowedButton.addActionListener(e -> {
+            showItems(controller.borrowedItems());
+            statusLabel.setText(" Showing borrowed items only");
+        });
+        loanReportButton.addActionListener(e -> onLoanReport());
 
         refreshTable();
+    }
+
+    private void onSearch() {
+        String keyword = searchField.getText().trim();
+        List<LibraryItem> results = controller.search(keyword);
+        showItems(results);
+        statusLabel.setText(" Search '" + keyword + "': " + results.size() + " item(s) found");
+    }
+
+    private void onLoanReport() {
+        Map<String, Integer> report = controller.loansPerMember();
+        StringBuilder sb = new StringBuilder("Loans per member:\n\n");
+        report.forEach((name, count) ->
+                sb.append(name).append(": ").append(count).append(" borrowed\n"));
+        JOptionPane.showMessageDialog(this, sb.toString(),
+                "Loan Report", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void onAdd() {
@@ -125,7 +179,6 @@ public class MainFrame extends JFrame {
                     "Cannot borrow", JOptionPane.WARNING_MESSAGE);
         }
     }
-
 
     private void onReturn() {
         String itemId = selectedItemId();
@@ -165,8 +218,12 @@ public class MainFrame extends JFrame {
     }
 
     public void refreshTable() {
+        showItems(controller.getItems());
+    }
+
+    private void showItems(List<LibraryItem> itemsToShow) {
         tableModel.setRowCount(0);
-        for (LibraryItem item : controller.getItems()) {
+        for (LibraryItem item : itemsToShow) {
             String type;
             String detail;
             if (item instanceof Book book) {
