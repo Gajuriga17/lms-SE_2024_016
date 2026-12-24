@@ -6,26 +6,24 @@ import lms.model.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class Library {
-    private List<LibraryItem> items = new ArrayList<>();
-    private List<Member> members = new ArrayList<>();
+    private Repository<LibraryItem> items = new Repository<>();
+    private Repository<Member> members = new Repository<>();
 
     public void addItem(LibraryItem item) { items.add(item); }
     public void addMember(Member member) { members.add(member); }
 
     public Member findMember(String memberId) {
-        for (Member m : members) {
-            if (m.getMemberId().equals(memberId)) return m;
-        }
-        throw new MemberNotFoundException(memberId);
+        return members.find(m -> m.getMemberId().equals(memberId))
+                .orElseThrow(() -> new MemberNotFoundException(memberId));
     }
 
     public LibraryItem findItem(String itemId) throws ItemNotAvailableException {
-        for (LibraryItem i : items) {
-            if (i.getItemId().equals(itemId)) return i;
-        }
-        throw new ItemNotAvailableException("No item with id '" + itemId + "'");
+        return items.find(i -> i.getItemId().equals(itemId))
+                .orElseThrow(() -> new ItemNotAvailableException("No item with id '" + itemId + "'"));
     }
 
     public void borrowItem(String itemId, String memberId) throws ItemNotAvailableException {
@@ -36,25 +34,25 @@ public class Library {
 
     public void listItems() {
         System.out.println("--- Items ---");
-        for (LibraryItem item : items) {
+        for (LibraryItem item : items.getAll()) {
             System.out.println(item);
         }
     }
 
     public void listMembers() {
         System.out.println("--- Members ---");
-        for (Member m : members) {
+        for (Member m : members.getAll()) {
             System.out.println(m);
         }
     }
 
     public List<LibraryItem> getItems() {
-        return new ArrayList<>(items);
+        return items.getAll();
     }
 
     public void printAllLateFees(int daysLate) {
         System.out.println("--- Late fees if " + daysLate + " day(s) late ---");
-        for (LibraryItem item : items) {
+        for (LibraryItem item : items.getAll()) {
             System.out.println(item.getTitle() + ": " + item.calculateLateFee(daysLate));
         }
     }
@@ -81,12 +79,13 @@ public class Library {
     }
 
     public void printMembersByActivity() {
-        List<Member> copy = new ArrayList<>(members);
+        List<Member> copy = new ArrayList<>(members.getAll());
         Collections.sort(copy);
         for (Member m : copy) {
             System.out.println(m.getName() + " (" + m.getBorrowedCount() + " borrowed)");
         }
     }
+
     public void streamIfPossible(LibraryItem item) {
         if (item instanceof DVD) {
             System.out.println(item.getTitle() + " can be streamed.");
@@ -94,14 +93,42 @@ public class Library {
             System.out.println(item.getTitle() + " cannot be streamed.");
         }
     }
+
     public boolean hasItem(String id) {
-        for (LibraryItem i : items) {
-            if (i.getItemId().equals(id)) return true;
-        }
-        return false;
+        return items.find(i -> i.getItemId().equals(id)).isPresent();
     }
 
     public List<Member> getMembers() {
-        return new ArrayList<>(members);
+        return members.getAll();
+    }
+
+    // Task 3a: Search items by title keyword
+    public List<LibraryItem> search(String keyword) {
+        return items.getAll().stream()
+                .filter(item -> item.getTitle().toLowerCase()
+                        .contains(keyword.toLowerCase()))
+                .collect(Collectors.toList());
+    }
+
+    // Task 3b: How many loans each member has
+    public Map<String, Integer> loansPerMember() {
+        return members.getAll().stream()
+                .collect(Collectors.toMap(
+                        Member::getName,
+                        Member::getBorrowedCount
+                ));
+    }
+
+    // Task 3c: Only available items
+    public List<LibraryItem> availableItems() {
+        return items.getAll().stream()
+                .filter(item -> !item.isBorrowed())
+                .collect(Collectors.toList());
+    }
+
+    public List<LibraryItem> borrowedItems() {
+        return items.getAll().stream()
+                .filter(LibraryItem::isBorrowed)
+                .collect(Collectors.toList());
     }
 }
