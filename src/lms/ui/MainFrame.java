@@ -19,6 +19,8 @@ public class MainFrame extends JFrame {
     private final JTable table;
     private final JLabel statusLabel;
     private final JLabel overdueLabel;
+    private final JProgressBar progressBar;
+    private final JButton importButton;
     private final JComboBox<String> typeBox;
     private final JTextField idField;
     private final JTextField titleField;
@@ -31,7 +33,7 @@ public class MainFrame extends JFrame {
         this.controller = controller;
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(980, 500);
+        setSize(1100, 500);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(8, 8));
 
@@ -94,10 +96,13 @@ public class MainFrame extends JFrame {
         JPanel southPanel = new JPanel(new BorderLayout());
         statusLabel = new JLabel(" Ready");
         overdueLabel = new JLabel("Overdue (>14 days): 0");
+        progressBar = new JProgressBar(0, 100);
+        progressBar.setStringPainted(true);
         JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         statusPanel.add(statusLabel);
         statusPanel.add(new JLabel("   |   "));
         statusPanel.add(overdueLabel);
+        statusPanel.add(progressBar);
         southPanel.add(statusPanel, BorderLayout.WEST);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -105,8 +110,10 @@ public class MainFrame extends JFrame {
         for (Member m : controller.getMembers()) {
             memberBox.addItem(m.getMemberId() + " - " + m.getName());
         }
+        importButton = new JButton("Import Sample Books");
         JButton borrowButton = new JButton("Borrow");
         JButton returnButton = new JButton("Return");
+        buttonPanel.add(importButton);
         buttonPanel.add(new JLabel("Member:"));
         buttonPanel.add(memberBox);
         buttonPanel.add(borrowButton);
@@ -133,9 +140,20 @@ public class MainFrame extends JFrame {
             statusLabel.setText(" Showing borrowed items only");
         });
         loanReportButton.addActionListener(e -> onLoanReport());
+        importButton.addActionListener(e -> onImport());
 
         refreshTable();
         startOverdueChecker();
+    }
+
+    private void onImport() {
+        importButton.setEnabled(false);
+        progressBar.setValue(0);
+        statusLabel.setText(" Importing...");
+        new ImportWorker(controller, progressBar, importButton, () -> {
+            refreshTable();
+            statusLabel.setText(" Import finished");
+        }).execute();
     }
 
     private void startOverdueChecker() {
