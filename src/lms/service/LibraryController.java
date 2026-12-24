@@ -76,4 +76,8 @@ public class LibraryController {
     public List<LibraryItem> borrowedItems() {
         return library.borrowedItems();
     }
+    public int countOverdue() {
+        int days = Integer.getInteger("lms.loan.days", 14);
+        return library.countOverdue(days);
+    }
 }

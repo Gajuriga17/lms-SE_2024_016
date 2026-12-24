@@ -138,4 +138,7 @@ public class Library {
                 .filter(LibraryItem::isBorrowed)
                 .collect(Collectors.toList());
     }
+    public synchronized int countOverdue(int days) {
+        return db == null ? 0 : db.countOverdue(days);
+    }
 }

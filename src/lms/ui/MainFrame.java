@@ -4,6 +4,7 @@ import lms.exception.ItemNotAvailableException;
 import lms.exception.MemberNotFoundException;
 import lms.model.*;
 import lms.service.LibraryController;
+import lms.service.OverdueChecker;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -17,6 +18,7 @@ public class MainFrame extends JFrame {
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final JLabel statusLabel;
+    private final JLabel overdueLabel;
     private final JComboBox<String> typeBox;
     private final JTextField idField;
     private final JTextField titleField;
@@ -91,7 +93,12 @@ public class MainFrame extends JFrame {
 
         JPanel southPanel = new JPanel(new BorderLayout());
         statusLabel = new JLabel(" Ready");
-        southPanel.add(statusLabel, BorderLayout.WEST);
+        overdueLabel = new JLabel("Overdue (>14 days): 0");
+        JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        statusPanel.add(statusLabel);
+        statusPanel.add(new JLabel("   |   "));
+        statusPanel.add(overdueLabel);
+        southPanel.add(statusPanel, BorderLayout.WEST);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         memberBox = new JComboBox<>();
@@ -128,6 +135,16 @@ public class MainFrame extends JFrame {
         loanReportButton.addActionListener(e -> onLoanReport());
 
         refreshTable();
+        startOverdueChecker();
+    }
+
+    private void startOverdueChecker() {
+        OverdueChecker checker = new OverdueChecker(controller, 5000, count ->
+                SwingUtilities.invokeLater(() ->
+                        overdueLabel.setText("Overdue (>14 days): " + count)));
+        Thread thread = new Thread(checker, "overdue-checker");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void onSearch() {
